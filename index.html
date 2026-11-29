@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><meta name="description" content="Simulador interativo de gravitação newtoniana com visualizações 2D e 3D.">
+<title>Gravidade — Simulador de dois corpos</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#"><span class="brand-mark">✦</span> GRAVIDADE <span class="brand-sub">LAB</span></a><div class="top-meta"><span class="live-dot"></span> SISTEMA ISOLADO <span class="version">NEWTON / 01</span></div></header>
+<main>
+<section class="intro"><div><p class="eyebrow">FÍSICA INTERATIVA · DOIS CORPOS</p><h1>Veja a gravidade<br><em>em movimento.</em></h1><p class="lead">Experimente a atração entre dois corpos, altere suas propriedades e observe o sistema em duas perspectivas.</p></div><div class="intro-note"><span class="note-icon">↗</span><p>Sem forças externas.<br>Somente a interação gravitacional entre os corpos.</p></div></section>
+<section class="workspace">
+<div class="view-column">
+<div class="view-tabs"><button class="tab active" data-view="orbit">01 / ÓRBITA 2D</button><button class="tab" data-view="curvature">02 / CURVATURA 3D</button><div class="view-hint" id="viewHint">ARRASTE OS CORPOS PARA POSICIONAR</div></div>
+<div class="viewport"><canvas id="scene" aria-label="Visualização interativa do sistema gravitacional"></canvas><div class="canvas-label" id="canvasLabel">PLANO ORBITAL <span>XY</span></div><div class="canvas-controls"><button id="resetView" title="Centralizar visualização">◎</button><button id="toggleVectors" class="selected" title="Mostrar vetores de força">⇢</button></div><div class="drag-tip" id="dragTip">↖ Arraste os corpos</div></div>
+<div class="timeline"><button id="play" class="play-button" aria-label="Pausar simulação">Ⅱ</button><div class="timeline-track"><div class="track-fill" id="speedFill"></div></div><span class="sim-state" id="simState">SIMULAÇÃO ATIVA</span><span class="sim-time" id="simTime">t = 0.0 s</span></div>
+<div class="metrics"><div><span>SEPARAÇÃO</span><strong id="distanceMetric">240 <small>u</small></strong></div><div><span>FORÇA GRAVITACIONAL</span><strong id="forceMetric">— <small>N</small></strong></div><div><span>ENERGIA TOTAL</span><strong id="energyMetric">— <small>J</small></strong></div></div>
+</div>
+<aside class="panel">
+<div class="panel-heading"><div><p class="eyebrow">PARÂMETROS DO SISTEMA</p><h2>Configuração</h2></div><button class="reset-button" id="resetAll">↺ Restaurar</button></div>
+<div class="object-card"><div class="object-title"><span class="body-dot body-a"></span><div><b>Corpo A</b><small id="massALabel">Massa principal</small></div><span class="object-tag">A</span></div><label for="massA">Massa <output id="massAOut">8.0</output></label><input id="massA" type="range" min="1" max="30" step=".5" value="8"><div class="range-ends"><span>1</span><span>30 unidades</span></div><label for="radiusA">Raio visual <output id="radiusAOut">22</output></label><input id="radiusA" type="range" min="8" max="42" value="22"><label for="shapeA">Formato</label><select id="shapeA"><option value="sphere">Esfera</option><option value="star">Estrela</option><option value="cube">Cubo</option></select></div>
+<div class="object-card"><div class="object-title"><span class="body-dot body-b"></span><div><b>Corpo B</b><small id="massBLabel">Massa secundária</small></div><span class="object-tag">B</span></div><label for="massB">Massa <output id="massBOut">4.0</output></label><input id="massB" type="range" min="1" max="30" step=".5" value="4"><div class="range-ends"><span>1</span><span>30 unidades</span></div><label for="radiusB">Raio visual <output id="radiusBOut">15</output></label><input id="radiusB" type="range" min="8" max="42" value="15"><label for="shapeB">Formato</label><select id="shapeB"><option value="sphere">Esfera</option><option value="star">Estrela</option><option value="cube">Cubo</option></select></div>
+<div class="settings-block"><div class="section-title">DINÂMICA</div><label for="separation">Distância inicial <output id="separationOut">240</output></label><input id="separation" type="range" min="100" max="420" value="240"><label for="gravity">Constante G <output id="gravityOut">1.0</output></label><input id="gravity" type="range" min=".1" max="5" step=".1" value="1"><label for="speed">Velocidade da simulação <output id="speedOut">1.0×</output></label><input id="speed" type="range" min=".1" max="3" step=".1" value="1"></div>
+<div class="panel-footer"><button id="apply" class="primary-button">Aplicar parâmetros <span>↗</span></button><p>Arraste os corpos diretamente na visualização para mudar suas posições.</p></div>
+</aside>
+</section>
+<section class="explain"><div><p class="eyebrow">O MODELO FÍSICO</p><h2>Uma força.<br><em>Duas massas.</em></h2></div><div class="formula"><span>LEI DA GRAVITAÇÃO UNIVERSAL</span><strong>F = G · <span>m₁m₂</span> / r²</strong><p>A força é proporcional ao produto das massas e inversamente proporcional ao quadrado da distância entre seus centros.</p></div><div class="formula-note"><span class="note-icon">⌁</span><p>A superfície 3D é uma representação visual ilustrativa do potencial gravitacional newtoniano — não uma solução relativística completa do espaço-tempo.</p></div></section>
+<footer><span>GRAVIDADE LAB · EXPERIMENTO INTERATIVO</span><span>FÍSICA CLÁSSICA <b>●</b> SISTEMA DE DOIS CORPOS</span></footer>
+</main><script src="app.js"></script></body></html>
