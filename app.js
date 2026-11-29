@@ -9,7 +9,7 @@ let cfg={...defaults},bodies=[],running=true,view='orbit',vectors=true,time=0,la
 const softening=12;
 function updateNumericField(key){const field=$(key+'Value');if(field)field.value=cfg[key];}
 function updateRange(key){const el=$(key);if(el)el.value=cfg[key];updateNumericField(key);}
-function resetBodies(){const d=cfg.separation;bodies=[{x:-d/2,y:0,vx:0,vy:-Math.sqrt(cfg.gravity*cfg.massB*cfg.massB/(d*(cfg.massA+cfg.massB)))*.8,m:cfg.massA,r:cfg.radiusA,shape:cfg.shapeA,color:'#67d9d0',trail:[]},{x:d/2,y:0,vx:0,vy:Math.sqrt(cfg.gravity*cfg.massA*cfg.massA/(d*(cfg.massA+cfg.massB)))*.8,m:cfg.massB,r:cfg.radiusB,shape:cfg.shapeB,color:'#ffb36a',trail:[]}];time=0;}
+function resetBodies(){const d=cfg.separation;bodies=[{x:-d/2,y:0,vx:0,vy:0,m:cfg.massA,r:cfg.radiusA,shape:cfg.shapeA,color:'#67d9d0',trail:[]},{x:d/2,y:0,vx:0,vy:0,m:cfg.massB,r:cfg.radiusB,shape:cfg.shapeB,color:'#ffb36a',trail:[]}];time=0;}
 function readControls(){controls.forEach(k=>{const el=$(k);cfg[k]=el.type==='range'?Number(el.value):el.value;if(numericControls.includes(k))updateNumericField(k);});}
 function updateBodiesFromConfig(){bodies.forEach((b,i)=>{b.m=cfg['mass'+(i?'B':'A')];b.r=cfg['radius'+(i?'B':'A')];b.shape=cfg['shape'+(i?'B':'A')];});}
 function accel(a,b){const dx=b.x-a.x,dy=b.y-a.y,r2=dx*dx+dy*dy+softening*softening,r=Math.sqrt(r2),f=cfg.gravity*b.m/(r2*r);return [dx*f,dy*f];}
