@@ -3,11 +3,14 @@
 const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const controls=['massA','massB','radiusA','radiusB','shapeA','shapeB','separation','gravity','speed'];
+const numericControls=['massA','massB','radiusA','radiusB','separation','gravity','speed'];
 const defaults={massA:8,massB:4,radiusA:22,radiusB:15,shapeA:'sphere',shapeB:'sphere',separation:240,gravity:1,speed:1};
-let cfg={...defaults},bodies=[],running=true,view='orbit',vectors=true,time=0,last=0,drag=-1,initialSeparation=240,scale=1,offset={x:0,y:0},width=0,height=0;
+let cfg={...defaults},bodies=[],running=true,view='orbit',vectors=true,time=0,last=0,drag=-1,scale=1,width=0,height=0;
 const softening=12;
-function resetBodies(){const d=cfg.separation;bodies=[{x:-d/2,y:0,vx:0,vy:-Math.sqrt(cfg.gravity*cfg.massB*cfg.massB/(d*(cfg.massA+cfg.massB)))*.8,m:cfg.massA,r:cfg.radiusA,shape:cfg.shapeA,color:'#67d9d0',trail:[]},{x:d/2,y:0,vx:0,vy:Math.sqrt(cfg.gravity*cfg.massA*cfg.massA/(d*(cfg.massA+cfg.massB)))*.8,m:cfg.massB,r:cfg.radiusB,shape:cfg.shapeB,color:'#ffb36a',trail:[]}];time=0;initialSeparation=d;}
-function readControls(){controls.forEach(k=>{const el=$(k);cfg[k]=el.type==='range'?Number(el.value):el.value;const out=$(k+'Out');if(out)out.textContent= k==='speed'?cfg[k].toFixed(1)+'×':(Number.isInteger(cfg[k])?cfg[k]:cfg[k].toFixed(1));});}
+function updateNumericField(key){const field=$(key+'Value');if(field)field.value=cfg[key];}
+function updateRange(key){const el=$(key);if(el)el.value=cfg[key];updateNumericField(key);}
+function resetBodies(){const d=cfg.separation;bodies=[{x:-d/2,y:0,vx:0,vy:-Math.sqrt(cfg.gravity*cfg.massB*cfg.massB/(d*(cfg.massA+cfg.massB)))*.8,m:cfg.massA,r:cfg.radiusA,shape:cfg.shapeA,color:'#67d9d0',trail:[]},{x:d/2,y:0,vx:0,vy:Math.sqrt(cfg.gravity*cfg.massA*cfg.massA/(d*(cfg.massA+cfg.massB)))*.8,m:cfg.massB,r:cfg.radiusB,shape:cfg.shapeB,color:'#ffb36a',trail:[]}];time=0;}
+function readControls(){controls.forEach(k=>{const el=$(k);cfg[k]=el.type==='range'?Number(el.value):el.value;if(numericControls.includes(k))updateNumericField(k);});}
 function updateBodiesFromConfig(){bodies.forEach((b,i)=>{b.m=cfg['mass'+(i?'B':'A')];b.r=cfg['radius'+(i?'B':'A')];b.shape=cfg['shape'+(i?'B':'A')];});}
 function accel(a,b){const dx=b.x-a.x,dy=b.y-a.y,r2=dx*dx+dy*dy+softening*softening,r=Math.sqrt(r2),f=cfg.gravity*b.m/(r2*r);return [dx*f,dy*f];}
 function step(dt){const [a,b]=bodies,aa=accel(a,b),ab=accel(b,a);a.x+=a.vx*dt+.5*aa[0]*dt*dt;a.y+=a.vy*dt+.5*aa[1]*dt*dt;b.x+=b.vx*dt+.5*ab[0]*dt*dt;b.y+=b.vy*dt+.5*ab[1]*dt*dt;const na=accel(a,b),nb=accel(b,a);a.vx+=(aa[0]+na[0])*.5*dt;a.vy+=(aa[1]+na[1])*.5*dt;b.vx+=(ab[0]+nb[0])*.5*dt;b.vy+=(ab[1]+nb[1])*.5*dt;time+=dt;for(const body of bodies){body.trail.push({x:body.x,y:body.y});if(body.trail.length>500)body.trail.shift();}}
@@ -27,12 +30,14 @@ function pointerPos(e){const r=canvas.getBoundingClientRect();return {x:e.client
 canvas.addEventListener('pointerdown',e=>{const p=pointerPos(e);let best=30;drag=-1;bodies.forEach((b,i)=>{const q=view==='orbit'?{x:width/2+b.x*scale,y:height/2+b.y*scale}:project(b.x,b.y,0),d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;drag=i;}});if(drag>=0)canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{if(drag<0)return;const p=pointerPos(e),b=bodies[drag];if(view==='orbit'){b.x=(p.x-width/2)/scale;b.y=(p.y-height/2)/scale;}else{const dx=(p.x-width/2)/scale,dy=(p.y-height*.53)/scale;b.x=dx*.84+dy*.55;b.y=-dx*.55+dy*.84;}b.vx=0;b.vy=0;b.trail=[];});
 canvas.addEventListener('pointerup',()=>drag=-1);canvas.addEventListener('pointercancel',()=>drag=-1);
-controls.forEach(k=>$(k).addEventListener('input',()=>{const el=$(k);cfg[k]=el.type==='range'?Number(el.value):el.value;const out=$(k+'Out');if(out)out.textContent=k==='speed'?cfg[k].toFixed(1)+'×':(Number.isInteger(cfg[k])?cfg[k]:cfg[k].toFixed(1));if(k==='massA'||k==='massB'||k==='radiusA'||k==='radiusB'||k==='shapeA'||k==='shapeB')updateBodiesFromConfig();if(k==='gravity'){}if(k==='speed'){}if(k==='separation')$('separationOut').textContent=cfg.separation;}));
+function setControlValue(key,value){const el=$(key),num=Number(value);if(!el||!Number.isFinite(num)||value==='')return false;const min=Number(el.min),max=Number(el.max);cfg[key]=Math.min(max,Math.max(min,num));el.value=cfg[key];updateNumericField(key);if(['massA','massB','radiusA','radiusB'].includes(key))updateBodiesFromConfig();return true;}
+numericControls.forEach(key=>{const range=$(key),number=$(key+'Value');range.addEventListener('input',()=>{cfg[key]=Number(range.value);updateNumericField(key);if(['massA','massB','radiusA','radiusB'].includes(key))updateBodiesFromConfig();});number.addEventListener('input',()=>{if(setControlValue(key,number.value)&&key!=='separation'&&key!=='gravity'&&key!=='speed')updateBodiesFromConfig();});number.addEventListener('change',()=>{if(!setControlValue(key,number.value))updateNumericField(key);if(key==='separation')resetBodies();});});
+['shapeA','shapeB'].forEach(key=>$(key).addEventListener('change',()=>{cfg[key]=$(key).value;updateBodiesFromConfig();}));
 $('apply').addEventListener('click',()=>{readControls();resetBodies();});
-$('resetAll').addEventListener('click',()=>{cfg={...defaults};controls.forEach(k=>$(k).value=cfg[k]);readControls();resetBodies();});
+$('resetAll').addEventListener('click',()=>{cfg={...defaults};controls.forEach(k=>{if($(k).type==='range'||$(k).tagName==='SELECT')$(k).value=cfg[k];if(numericControls.includes(k))updateNumericField(k);});resetBodies();});
 $('play').addEventListener('click',()=>{running=!running;$('play').textContent=running?'Ⅱ':'▶';$('simState').textContent=running?'SIMULAÇÃO ATIVA':'SIMULAÇÃO PAUSADA';});
 $('toggleVectors').addEventListener('click',e=>{vectors=!vectors;e.currentTarget.classList.toggle('selected',vectors);});
-$('resetView').addEventListener('click',()=>{if(view==='orbit')scale=Math.min(width,height)/520;});
+$('resetView').addEventListener('click',()=>{scale=Math.min(width,height)/520;});
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setView(t.dataset.view)));
 new ResizeObserver(resize).observe(canvas);readControls();resetBodies();resize();requestAnimationFrame(loop);
 })();
